@@ -118,10 +118,12 @@ keeps to itself:
   light and dark in System Settings never reached an app following the
   system.
 - `src/window.rs`: `set_cursor` shows the standard arrow for
-  `CursorIcon::Pointer`, `CursorIcon::Grab` and `CursorIcon::Grabbing`.
-  prev uses no hand cursors, and iced's own widgets, such as buttons,
-  checkboxes, menus and sliders, ask for them; this one place catches
-  them all, on every system.
+  `CursorIcon::Pointer`. prev uses no pointing hand, and iced's own
+  widgets, such as buttons, checkboxes and menus, ask for it; this one
+  place catches them all, on every system. The open and closed hands,
+  `CursorIcon::Grab` and `CursorIcon::Grabbing`, show as they are: the
+  page and image canvases ask for them where a drag pans, and iced's
+  sliders while they are hovered and dragged.
 
 The full diff is `winit.patch` (`diff -ruN` of `src/` and `Cargo.toml`
 against the crates.io release).

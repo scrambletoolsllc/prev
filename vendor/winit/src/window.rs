@@ -1423,9 +1423,10 @@ impl Window {
     ///   cursor is shown.
     #[inline]
     pub fn set_cursor(&self, cursor: impl Into<Cursor>) {
-        // prev shows the standard arrow where a widget asks for a hand.
+        // prev shows the standard arrow where a widget asks for a pointing
+        // hand; the open and closed hands are for panning.
         let cursor = match cursor.into() {
-            Cursor::Icon(CursorIcon::Pointer | CursorIcon::Grab | CursorIcon::Grabbing) => {
+            Cursor::Icon(CursorIcon::Pointer) => {
                 Cursor::Icon(CursorIcon::Default)
             },
             cursor => cursor,

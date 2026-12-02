@@ -525,14 +525,15 @@ diff -ruN '--exclude=hand_cursors' a/src/platform_impl/macos/window_delegate.rs 
 diff -ruN '--exclude=hand_cursors' a/src/window.rs b/src/window.rs
 --- a/src/window.rs	2026-10-03 14:09:50.056011074 -0700
 +++ b/src/window.rs	2026-10-03 14:09:50.056713415 -0700
-@@ -1423,7 +1423,13 @@
+@@ -1423,7 +1423,14 @@
      ///   cursor is shown.
      #[inline]
      pub fn set_cursor(&self, cursor: impl Into<Cursor>) {
 -        let cursor = cursor.into();
-+        // prev shows the standard arrow where a widget asks for a hand.
++        // prev shows the standard arrow where a widget asks for a pointing
++        // hand; the open and closed hands are for panning.
 +        let cursor = match cursor.into() {
-+            Cursor::Icon(CursorIcon::Pointer | CursorIcon::Grab | CursorIcon::Grabbing) => {
++            Cursor::Icon(CursorIcon::Pointer) => {
 +                Cursor::Icon(CursorIcon::Default)
 +            },
 +            cursor => cursor,
