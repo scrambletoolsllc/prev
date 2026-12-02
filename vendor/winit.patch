@@ -77,7 +77,7 @@ diff -ruN '--exclude=hand_cursors' a/src/platform/keyboard_layout.rs b/src/platf
 diff -ruN '--exclude=hand_cursors' a/src/platform/mod.rs b/src/platform/mod.rs
 --- a/src/platform/mod.rs	2026-10-02 21:19:33.052545599 -0700
 +++ b/src/platform/mod.rs	2026-10-02 21:19:33.074064341 -0700
-@@ -11,6 +11,12 @@
+@@ -11,6 +11,14 @@
  #[cfg(any(orbital_platform, docsrs))]
  pub mod orbital;
  #[cfg(any(x11_platform, wayland_platform, docsrs))]
@@ -86,6 +86,8 @@ diff -ruN '--exclude=hand_cursors' a/src/platform/mod.rs b/src/platform/mod.rs
 +pub mod drag_drop;
 +#[cfg(any(macos_platform, docsrs))]
 +pub mod open_files;
++#[cfg(any(macos_platform, docsrs))]
++pub mod pinch;
 +#[cfg(any(x11_platform, wayland_platform, docsrs))]
  pub mod startup_notify;
  #[cfg(any(wayland_platform, docsrs))]
@@ -128,6 +130,30 @@ diff -ruN '--exclude=hand_cursors' a/src/platform/open_files.rs b/src/platform/o
 +        Some(handler) => handler(paths),
 +        None => PENDING.lock().unwrap_or_else(|e| e.into_inner()).extend(paths),
 +    }
++}
+diff -ruN '--exclude=hand_cursors' a/src/platform/pinch.rs b/src/platform/pinch.rs
+--- a/src/platform/pinch.rs	1969-12-31 16:00:00.000000000 -0800
++++ b/src/platform/pinch.rs	2026-12-02 12:00:00.000000000 -0800
+@@ -0,0 +1,20 @@
++//! prev: whether a trackpad pinch zooms what is under the pointer.
++//!
++//! On macOS winit sends a pinch on to the application as a Command-scroll
++//! as well, which prev zooms with, since iced drops pinch events. Over a
++//! list or a slider that scroll would move it, so the application says
++//! when the pointer is over something a pinch zooms, and only then is the
++//! scroll sent.
++
++use std::sync::atomic::{AtomicBool, Ordering};
++
++static ZOOMS: AtomicBool = AtomicBool::new(false);
++
++/// Sets whether the pointer is over something a pinch zooms.
++pub fn set_zooms(zooms: bool) {
++    ZOOMS.store(zooms, Ordering::Relaxed);
++}
++
++pub(crate) fn zooms() -> bool {
++    ZOOMS.load(Ordering::Relaxed)
 +}
 diff -ruN '--exclude=hand_cursors' a/src/platform_impl/linux/common/xkb/state.rs b/src/platform_impl/linux/common/xkb/state.rs
 --- a/src/platform_impl/linux/common/xkb/state.rs	2026-10-02 21:19:33.055634835 -0700
@@ -268,10 +294,21 @@ diff -ruN '--exclude=hand_cursors' a/src/platform_impl/macos/app_state.rs b/src/
 diff -ruN '--exclude=hand_cursors' a/src/platform_impl/macos/view.rs b/src/platform_impl/macos/view.rs
 --- a/src/platform_impl/macos/view.rs	2026-10-02 21:19:33.063096110 -0700
 +++ b/src/platform_impl/macos/view.rs	2026-10-02 21:19:33.082372387 -0700
-@@ -524,6 +524,29 @@
-             self.update_modifiers(event, true);
-         }
+@@ -24,7 +24,7 @@
+ };
+ use super::window::WinitWindow;
+ use super::DEVICE_ID;
+-use crate::dpi::{LogicalPosition, LogicalSize};
++use crate::dpi::{LogicalPosition, LogicalSize, PhysicalPosition};
+ use crate::event::{
+     DeviceEvent, ElementState, Ime, KeyEvent, Modifiers, MouseButton, MouseScrollDelta, TouchPhase,
+     WindowEvent,
+@@ -522,8 +522,31 @@
+             trace_scope!("flagsChanged:");
  
+             self.update_modifiers(event, true);
++        }
++
 +        // prev: the menu bar's Cut, Copy, Paste and Select All take their
 +        // keys before the view sees them; these hand the keys on, so the
 +        // application handles them as it does without a menu.
@@ -288,8 +325,8 @@ diff -ruN '--exclude=hand_cursors' a/src/platform_impl/macos/view.rs b/src/platf
 +        #[method(paste:)]
 +        fn paste(&self, _sender: Option<&AnyObject>) {
 +            self.edit_key("v", 9);
-+        }
-+
+         }
+ 
 +        #[method(selectAll:)]
 +        fn select_all(&self, _sender: Option<&AnyObject>) {
 +            self.edit_key("a", 0);
@@ -298,7 +335,37 @@ diff -ruN '--exclude=hand_cursors' a/src/platform_impl/macos/view.rs b/src/platf
          #[method(insertTab:)]
          fn insert_tab(&self, _sender: Option<&AnyObject>) {
              trace_scope!("insertTab:");
-@@ -784,6 +807,50 @@
+@@ -668,8 +691,10 @@
+             let delta = {
+                 let (x, y) = unsafe { (event.scrollingDeltaX(), event.scrollingDeltaY()) };
+                 if unsafe { event.hasPreciseScrollingDeltas() } {
+-                    let delta = LogicalPosition::new(x, y).to_physical(self.scale_factor());
+-                    MouseScrollDelta::PixelDelta(delta)
++                    // prev: in points, as macOS gives them. iced takes pixel
++                    // deltas as points, so on a Retina display device pixels
++                    // scrolled twice as far as the fingers moved.
++                    MouseScrollDelta::PixelDelta(PhysicalPosition::new(x, y))
+                 } else {
+                     MouseScrollDelta::LineDelta(x as f32, y as f32)
+                 }
+@@ -715,11 +740,15 @@
+                 _ => return,
+             };
+ 
++            let magnification = unsafe { event.magnification() };
+             self.queue_event(WindowEvent::PinchGesture {
+                 device_id: DEVICE_ID,
+-                delta: unsafe { event.magnification() },
++                delta: magnification,
+                 phase,
+             });
++            // iced has no pinch event and drops this one, so prev also sends
++            // the pinch as the Command-scroll it zooms with.
++            self.queue_pinch_as_command_scroll(magnification);
+         }
+ 
+         #[method(smartMagnifyWithEvent:)]
+@@ -784,6 +813,50 @@
  );
  
  impl WinitView {
@@ -349,7 +416,7 @@ diff -ruN '--exclude=hand_cursors' a/src/platform_impl/macos/view.rs b/src/platf
      pub(super) fn new(
          app_delegate: &ApplicationDelegate,
          window: &WinitWindow,
-@@ -859,6 +926,10 @@
+@@ -859,6 +932,10 @@
          self.ivars().cursor_state.borrow().cursor.clone()
      }
  
@@ -360,6 +427,50 @@ diff -ruN '--exclude=hand_cursors' a/src/platform_impl/macos/view.rs b/src/platf
      pub(super) fn set_cursor_icon(&self, icon: Retained<NSCursor>) {
          let mut cursor_state = self.ivars().cursor_state.borrow_mut();
          cursor_state.cursor = icon;
+@@ -907,7 +984,43 @@
+         if !self.ivars().modifiers.get().state().is_empty() {
+             self.ivars().modifiers.set(Modifiers::default());
+             self.queue_event(WindowEvent::ModifiersChanged(self.ivars().modifiers.get()));
++        }
++    }
++
++    /// Sends a trackpad pinch as a Command-scroll, which prev zooms with
++    /// about the pointer, as Preview does a pinch; only while prev says the
++    /// pointer is over something a pinch zooms (`platform::pinch`), so
++    /// lists and sliders elsewhere stay put. The view grows by
++    /// `1 + magnification`, as in Preview: prev zooms by 1.1 for each 3
++    /// points of Command-scroll (`LINE_SCROLL_ZOOM` and
++    /// `PIXELS_PER_ZOOM_STEP` in its PDF and image canvases), and iced hands
++    /// pixel deltas on as they come. For the scroll Command alone is held,
++    /// whatever other keys are, and then the keys held before come back;
++    /// the view's own record of the modifiers is left alone.
++    fn queue_pinch_as_command_scroll(&self, magnification: f64) {
++        let factor = 1.0 + magnification;
++        if magnification == 0.0
++            || !factor.is_finite()
++            || factor <= 0.0
++            || !crate::platform::pinch::zooms()
++        {
++            return;
+         }
++        let pixels = 3.0 * factor.ln() / 1.1f64.ln();
++        let held = self.ivars().modifiers.get();
++        let changed = held.state() != ModifiersState::SUPER;
++        if changed {
++            let command = Modifiers::from(ModifiersState::SUPER);
++            self.queue_event(WindowEvent::ModifiersChanged(command));
++        }
++        self.queue_event(WindowEvent::MouseWheel {
++            device_id: DEVICE_ID,
++            delta: MouseScrollDelta::PixelDelta(PhysicalPosition::new(0.0, pixels)),
++            phase: TouchPhase::Moved,
++        });
++        if changed {
++            self.queue_event(WindowEvent::ModifiersChanged(held));
++        }
+     }
+ 
+     pub(super) fn set_option_as_alt(&self, value: OptionAsAlt) {
 diff -ruN '--exclude=hand_cursors' a/src/platform_impl/macos/window_delegate.rs b/src/platform_impl/macos/window_delegate.rs
 --- a/src/platform_impl/macos/window_delegate.rs	2026-10-02 21:19:33.063381383 -0700
 +++ b/src/platform_impl/macos/window_delegate.rs	2026-10-02 21:19:33.082459279 -0700
@@ -525,14 +636,15 @@ diff -ruN '--exclude=hand_cursors' a/src/platform_impl/macos/window_delegate.rs 
 diff -ruN '--exclude=hand_cursors' a/src/window.rs b/src/window.rs
 --- a/src/window.rs	2026-10-03 14:09:50.056011074 -0700
 +++ b/src/window.rs	2026-10-03 14:09:50.056713415 -0700
-@@ -1423,7 +1423,13 @@
+@@ -1423,7 +1423,14 @@
      ///   cursor is shown.
      #[inline]
      pub fn set_cursor(&self, cursor: impl Into<Cursor>) {
 -        let cursor = cursor.into();
-+        // prev shows the standard arrow where a widget asks for a hand.
++        // prev shows the standard arrow where a widget asks for a pointing
++        // hand; the open and closed hands are for panning.
 +        let cursor = match cursor.into() {
-+            Cursor::Icon(CursorIcon::Pointer | CursorIcon::Grab | CursorIcon::Grabbing) => {
++            Cursor::Icon(CursorIcon::Pointer) => {
 +                Cursor::Icon(CursorIcon::Default)
 +            },
 +            cursor => cursor,

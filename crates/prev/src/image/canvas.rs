@@ -135,7 +135,16 @@ impl<'a, Message> ImageCanvas<'a, Message> {
 
 #[derive(Default)]
 struct State {
+    /// A drag that pans is under way.
+    panning: bool,
+    /// Where that drag last had the pointer, in window coordinates.
     drag_from: Option<iced::Point>,
+    /// Where the pointer last moved to, in window coordinates, which a pan
+    /// starts from, so the content follows the pointer from the press on.
+    /// The cursor a press comes with is offset by the scroll position.
+    /// `None` until a move since this state was made, when the pan starts
+    /// at its first move instead.
+    pointer: Option<iced::Point>,
     /// Image pixel where a selection drag started.
     select_from: Option<(f32, f32)>,
     /// A handle of the selection being dragged: the selection as the drag
@@ -214,6 +223,22 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for ImageCanvas<'_, Message
             }
         }
 
+        let pointer = state.pointer;
+        match event {
+            Event::Mouse(mouse::Event::CursorMoved { position }) => {
+                state.pointer = Some(*position);
+                // A pinch zooms only over the page, not lists and sliders.
+                #[cfg(target_os = "macos")]
+                winit::platform::pinch::set_zooms(cursor.is_over(*viewport));
+            }
+            // Positions from before may be in another scale, or stale.
+            Event::Mouse(mouse::Event::CursorLeft) | Event::Window(window::Event::Rescaled(_)) => {
+                state.pointer = None;
+                #[cfg(target_os = "macos")]
+                winit::platform::pinch::set_zooms(false);
+            }
+            _ => {}
+        }
         match event {
             Event::Keyboard(keyboard::Event::ModifiersChanged(modifiers)) => {
                 state.modifiers = *modifiers
@@ -229,7 +254,8 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for ImageCanvas<'_, Message
                         state.select_from = Some(self.to_image(bounds, position));
                         shell.publish((self.on_event)(CanvasEvent::Selection(None)));
                     } else {
-                        state.drag_from = Some(position);
+                        state.panning = true;
+                        state.drag_from = pointer;
                     }
                     shell.capture_event();
                 }
@@ -259,19 +285,26 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for ImageCanvas<'_, Message
                     shell.publish((self.on_event)(CanvasEvent::Selection(Some((
                         x0, y0, x1, y1,
                     )))));
-                } else if let Some(from) = state.drag_from {
+                } else if state.panning
+                    && let Some(from) = state.drag_from.replace(*position)
+                {
                     // The content moves under the cursor, so pan against it.
                     let (dx, dy) = (from.x - position.x, from.y - position.y);
-                    state.drag_from = Some(*position);
                     if dx != 0.0 || dy != 0.0 {
                         shell.publish((self.on_event)(CanvasEvent::Pan { dx, dy }));
                     }
                 }
             }
             Event::Mouse(mouse::Event::ButtonReleased(mouse::Button::Left)) => {
+                state.panning = false;
                 state.drag_from = None;
                 state.select_from = None;
                 state.resize = None;
+            }
+            // A wheel or touchpad brushed during a pan would zoom about the
+            // pointer and throw the view; the drag keeps it.
+            Event::Mouse(mouse::Event::WheelScrolled { .. }) if state.panning => {
+                shell.capture_event();
             }
             Event::Mouse(mouse::Event::WheelScrolled { delta }) if state.modifiers.command() => {
                 let Some(position) = cursor.position_over(*viewport) else {
@@ -311,10 +344,11 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for ImageCanvas<'_, Message
         let (content_width, content_height) = self.placement.content;
         let scrolls =
             content_width > viewport.width + 0.5 || content_height > viewport.height + 0.5;
-        if state.drag_from.is_some() || cursor.is_over(*viewport) && scrolls {
-            mouse::Interaction::Idle
-        } else {
-            mouse::Interaction::None
+        // An open hand where a drag pans, and a closed one while it does.
+        match (scrolls, state.panning) {
+            (true, true) => mouse::Interaction::Grabbing,
+            (true, false) if cursor.is_over(*viewport) => mouse::Interaction::Grab,
+            _ => mouse::Interaction::None,
         }
     }
 
