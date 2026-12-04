@@ -74,6 +74,8 @@ keeps to itself:
   `application:openURLs:`, not as arguments, and winit owns the
   delegate;
 - drags over a window on macOS, of which winit takes only file names;
+- a size a window takes at once on Wayland, which winit returns but does
+  not report as `Resized`;
 - and on macOS it gets in the way of a menu bar (see the last two
   changes).
 
@@ -86,6 +88,15 @@ keeps to itself:
 - `src/platform/keyboard_layout.rs` (new): `letters()` returns those
   letters. prev tells the layout's direction from their script
   (`crates/prev/src/input.rs`), so it needs no list of layout names.
+- `src/platform_impl/linux/wayland/window/mod.rs` and
+  `event_loop/mod.rs`: when `request_inner_size` changes a floating
+  window's size at once, the window is flagged, and the event loop sends
+  `Resized` with the new size before the window's next redraw, as it
+  does after the compositor configures the window. iced throws away the
+  size `request_inner_size` returns and draws at the size `Resized` gave
+  it, so a window prev resized, through `set_window` or to fit the
+  monitor, showed its old frame stretched to the new size (seen under
+  labwc on Raspberry Pi OS).
 - `src/platform_impl/macos/app_state.rs`: the application delegate
   implements `application:openURLs:` and hands the file paths to
   `src/platform/open_files.rs` (new), which keeps them until prev sets a
