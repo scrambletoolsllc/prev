@@ -111,6 +111,10 @@ jobs:
           chmod +x appimagetool
           APPIMAGE_EXTRACT_AND_RUN=1 APPIMAGETOOL=$PWD/appimagetool packaging/appimage/build.sh \
             ${{ steps.build.outputs.binary }} ${{ steps.version.outputs.version }} dist
+      # The Raspberry Pi 5's kernel, among others on ARM, uses 16 KB pages.
+      - name: Check that it loads with 16 KB pages
+        if: ${{ matrix.arch == 'aarch64' }}
+        run: scripts/check-page-size.sh ${{ steps.build.outputs.binary }} dist/*.AppImage
       - name: Plain binary
         run: |
           tar -C stage -czf dist/prev-${{ steps.version.outputs.version }}-${{ matrix.arch }}-linux.tar.gz usr
