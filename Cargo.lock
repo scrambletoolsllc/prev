@@ -2322,7 +2322,7 @@ dependencies = [
 [[package]]
 name = "iced_graphics"
 version = "0.14.0"
-source = "git+https://github.com/scrambletools/scramble-ui?rev=710393266c16d17f3af468f2f3cd27f5d7c97d9c#710393266c16d17f3af468f2f3cd27f5d7c97d9c"
+source = "git+https://github.com/scrambletools/scramble-ui?rev=8882e28c7fc69e7e335969d1d8b239f1371936f0#8882e28c7fc69e7e335969d1d8b239f1371936f0"
 dependencies = [
  "bitflags 2.13.2",
  "bytemuck",
@@ -2406,8 +2406,7 @@ dependencies = [
 [[package]]
 name = "iced_wgpu"
 version = "0.14.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ff144a999b0ca0f8a10257934500060240825c42e950ec0ebee9c8ae30561c13"
+source = "git+https://github.com/scrambletools/scramble-ui?rev=8882e28c7fc69e7e335969d1d8b239f1371936f0#8882e28c7fc69e7e335969d1d8b239f1371936f0"
 dependencies = [
  "bitflags 2.13.2",
  "bytemuck",
@@ -2427,7 +2426,7 @@ dependencies = [
 [[package]]
 name = "iced_widget"
 version = "0.14.2"
-source = "git+https://github.com/scrambletools/scramble-ui?rev=710393266c16d17f3af468f2f3cd27f5d7c97d9c#710393266c16d17f3af468f2f3cd27f5d7c97d9c"
+source = "git+https://github.com/scrambletools/scramble-ui?rev=8882e28c7fc69e7e335969d1d8b239f1371936f0#8882e28c7fc69e7e335969d1d8b239f1371936f0"
 dependencies = [
  "iced_highlighter",
  "iced_renderer",
@@ -5327,7 +5326,7 @@ checksum = "94143f37725109f92c262ed2cf5e59bce7498c01bcc1502d7b9afe439a4e9f49"
 [[package]]
 name = "scramble-ui"
 version = "0.1.0"
-source = "git+https://github.com/scrambletools/scramble-ui?rev=710393266c16d17f3af468f2f3cd27f5d7c97d9c#710393266c16d17f3af468f2f3cd27f5d7c97d9c"
+source = "git+https://github.com/scrambletools/scramble-ui?rev=8882e28c7fc69e7e335969d1d8b239f1371936f0#8882e28c7fc69e7e335969d1d8b239f1371936f0"
 dependencies = [
  "ashpd",
  "iced",
