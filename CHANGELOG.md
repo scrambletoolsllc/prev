@@ -3,6 +3,15 @@
 All notable changes to prev. Versions follow
 [Semantic Versioning](https://semver.org).
 
+## [Unreleased]
+
+### Added
+
+- Recent files on macOS, as in Preview: right-clicking prev in the Dock
+  lists them, and File > Open Recent shows them with their icons and a
+  Clear Menu item. Files of the moment in the temporary folder are left
+  out.
+
 ## [2.4.2] - 2026-11-06
 
 ### Added

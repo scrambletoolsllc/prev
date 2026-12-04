@@ -240,6 +240,12 @@ pub fn install() {
         Ok(menu) => {
             menu.init_for_nsapp();
             MENU.with(|slot| *slot.borrow_mut() = Some(menu));
+            // AppKit's own submenu, after Open…; made anew with the bar.
+            crate::recents_macos::install_menu(
+                &crate::fl!("menu-open-recent"),
+                &crate::fl!("menu-clear-recent"),
+                0,
+            );
         }
         Err(error) => eprintln!("prev: no menu bar: {error}"),
     }
