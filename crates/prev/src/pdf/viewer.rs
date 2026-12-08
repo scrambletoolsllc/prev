@@ -35,6 +35,10 @@ const EDGE_STEP_MAX: f32 = 24.0;
 /// Time between steps of scrolling at the edge: about one frame.
 const EDGE_TICK: Duration = Duration::from_millis(16);
 const LATENCY_SAMPLES: usize = 4096;
+/// How long the view's size must hold before tiles render at its new zoom.
+const RESIZE_SETTLE: Duration = Duration::from_millis(120);
+/// How many of the nearest other zooms can stand in for missing tiles.
+const STAND_IN_ZOOMS: usize = 2;
 
 #[derive(Clone)]
 pub struct SharedDisplay(pub Arc<dyn PageDisplay>);
@@ -167,6 +171,8 @@ pub enum PdfMessage {
     Fresh(u64, Box<PdfMessage>),
     /// A step of scrolling while an annotation is dragged at the view's edge.
     EdgeScroll,
+    /// Time to see whether the view's size has come to rest.
+    SizeSettled,
     Restructured(pages::PagesSent, Result<Restructured, String>),
 }
 
@@ -239,6 +245,10 @@ pub struct PdfViewer {
     edge: Option<(f32, f32)>,
     /// A step of that scrolling is on its way.
     edge_ticking: bool,
+    /// When the view last changed size, until it has rested.
+    resized_at: Option<Instant>,
+    /// Whether a `SizeSettled` check is already on its way.
+    settle_pending: bool,
     pub search: SearchState,
     requests: Vec<Request>,
     pub markup: HashMap<usize, PageMarkup>,
@@ -313,6 +323,8 @@ impl PdfViewer {
             pending_view: None,
             edge: None,
             edge_ticking: false,
+            resized_at: None,
+            settle_pending: false,
             search: SearchState::default(),
             requests: Vec::new(),
             markup: HashMap::new(),
@@ -382,9 +394,7 @@ impl PdfViewer {
             .map(|(handle, _, _)| handle)
     }
 
-    /// Tiles of `page` drawn at other zooms, which stand in while the
-    /// current zoom's render: each with its pixels and its device pixels
-    /// per point, the nearest zoom last, to lie on top.
+    /// Tiles of `page` at the nearest other zooms with their device pixels per point, nearest last.
     pub fn stand_in_tiles(&self, page: usize) -> Vec<(PixelRect, f32, &Handle)> {
         let generation = self.generation(page);
         let scale = scale_key(self.render_scale());
@@ -408,6 +418,16 @@ impl PdfViewer {
                 Some((distance(key), pixels, key.scale as f32 / 1000.0, handle))
             })
             .collect();
+        let mut zooms: Vec<f32> = Vec::new();
+        for (distance, ..) in &tiles {
+            if !zooms.contains(distance) {
+                zooms.push(*distance);
+            }
+        }
+        zooms.sort_by(f32::total_cmp);
+        if let Some(&farthest) = zooms.get(STAND_IN_ZOOMS - 1) {
+            tiles.retain(|(distance, ..)| *distance <= farthest);
+        }
         tiles.sort_by(|a, b| b.0.total_cmp(&a.0));
         tiles
             .into_iter()
@@ -486,7 +506,20 @@ impl PdfViewer {
                 // leaving fullscreen keeps the fullscreen's wide margins.
                 if resized {
                     self.keep_position(|viewer| viewer.relayout());
+                    self.resized_at = Some(Instant::now());
+                    return Task::batch([self.schedule(), self.settle_later()]);
                 }
+                self.schedule()
+            }
+            PdfMessage::SizeSettled => {
+                self.settle_pending = false;
+                if self
+                    .resized_at
+                    .is_some_and(|resized| resized.elapsed() < RESIZE_SETTLE)
+                {
+                    return self.settle_later();
+                }
+                self.resized_at = None;
                 self.schedule()
             }
             PdfMessage::DeviceScale(scale) => {
@@ -910,6 +943,9 @@ impl PdfViewer {
             let Some(area) = self.layout.page_area(page) else {
                 continue;
             };
+            if self.resized_at.is_some() && self.has_stand_ins(page) {
+                continue;
+            }
             for tile in layout::visible_tiles(&area, &self.view, self.device_scale) {
                 let key = self.tile_key(page, &tile);
                 wanted_tiles.insert(key);
@@ -940,6 +976,31 @@ impl PdfViewer {
             keep
         });
         Task::batch(tasks)
+    }
+
+    /// Checks once the size may have rested.
+    fn settle_later(&mut self) -> Task<PdfMessage> {
+        let Some(resized) = self.resized_at else {
+            return Task::none();
+        };
+        if self.settle_pending {
+            return Task::none();
+        }
+        self.settle_pending = true;
+        let left = RESIZE_SETTLE.saturating_sub(resized.elapsed());
+        Task::perform(
+            crate::image::editor::spawn(move || std::thread::sleep(left)),
+            |_| PdfMessage::SizeSettled,
+        )
+    }
+
+    /// Whether `page` has tiles at another zoom to stand in.
+    fn has_stand_ins(&self, page: usize) -> bool {
+        let generation = self.generation(page);
+        let scale = scale_key(self.render_scale());
+        self.tiles
+            .keys()
+            .any(|key| key.page == page && key.generation == generation && key.scale != scale)
     }
 
     fn request_preview(
@@ -1038,11 +1099,12 @@ impl PdfViewer {
         by_age.sort_by_key(|(_, used, _)| *used);
         let scale = scale_key(self.render_scale());
         let visible: HashSet<usize> = self.layout.visible_pages(&self.view).into_iter().collect();
+        let resizing = self.resized_at.is_some();
         for (key, _, bytes) in by_age {
             if self.tile_bytes <= TILE_BUDGET_BYTES * 3 / 4 {
                 break;
             }
-            if key.scale == scale && visible.contains(&key.page) {
+            if (key.scale == scale || resizing) && visible.contains(&key.page) {
                 continue;
             }
             self.tiles.remove(&key);
