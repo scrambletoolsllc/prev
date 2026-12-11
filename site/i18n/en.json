@@ -59,9 +59,9 @@
   "page": "index.html",
   "text": "Markup and forms"
  },
- "e028128862fb": {
+ "03af78fb811a": {
   "page": "index.html",
-  "text": "Highlight, underline, draw, add shapes, arrows, text boxes and notes, and fill in forms. All saved as standard PDF annotations."
+  "text": "Highlight, underline, draw, add shapes, arrows, text boxes and notes, and fill in forms. Everything is saved as standard PDF annotations."
  },
  "1ebd45fcbe28": {
   "page": "index.html",
@@ -83,9 +83,9 @@
   "page": "index.html",
   "text": "Redaction"
  },
- "cec3f33c8de9": {
+ "2ad7e06d1fc8": {
   "page": "index.html",
-  "text": "Mark text or areas and apply: what was underneath is removed from the file for good, not just covered, and no earlier revision keeps it."
+  "text": "Mark text or areas and apply. What was underneath is deleted from the file, earlier revisions included, so nothing is left under the black box."
  },
  "c8b2e864eccb": {
   "page": "index.html",
@@ -115,9 +115,9 @@
   "page": "index.html",
   "text": "AI agents"
  },
- "551904021adb": {
+ "766ec1be14af": {
   "page": "index.html",
-  "text": "Agents such as Claude Code control the prev you are using over MCP, in your own windows, only once you allow them, and asking before the steps you choose, such as printing."
+  "text": "Agents such as Claude Code can control the prev you're using over MCP, in your own windows. They need your permission first, and they ask before the steps you choose, such as printing."
  },
  "39e54d916f69": {
   "page": "index.html",
@@ -751,9 +751,9 @@
   "page": "guide.html",
   "text": "<strong>Markdown</strong> prints light, whatever the look, on Letter or A4 pages as your region has it. Each page ends between lines, and a picture that fits on a page is kept whole."
  },
- "aaf7a5443fd3": {
+ "8e1f7868f6fd": {
   "page": "guide.html",
-  "text": "On Linux, printing needs CUPS and a print dialog portal, such as xdg-desktop-portal-gtk; the packages suggest both without installing them. prev checks nothing until you print. When a print does not go through, it says what is missing: the print dialog, CUPS, or a printer set up, naming one found on the network that is not yet. A printer the dialog only found on the network can stop at \"Getting printer information\" until it is added in the desktop's printer settings or at <code>localhost:631</code>."
+  "text": "On Linux, printing needs CUPS and a print dialog portal, such as xdg-desktop-portal-gtk; the packages suggest both without installing them. prev checks nothing until you print. When a print doesn't go through, prev says what's missing: the print dialog, CUPS, or a printer that's set up, and names any printer it found on the network that isn't set up yet. A printer the dialog only found on the network can stop at \"Getting printer information\" until it is added in the desktop's printer settings or at <code>localhost:631</code>."
  },
  "88d0397be83c": {
   "page": "guide.html",
@@ -1143,9 +1143,9 @@
   "page": "guide.html",
   "text": "Asking before an agent acts"
  },
- "b9cb17c47c7d": {
+ "550c7779ceae": {
   "page": "guide.html",
-  "text": "Settings has a switch for each kind of thing an agent can do: read a file, change the view or a window, mark up, edit, sign, apply redactions, export and print. With a switch on, prev shows what the agent asks to do in the window it acts on, with Allow and Don't Allow, and the agent waits for your answer. Signing and applying redactions ask at first, as Undo cannot take them back, and so does printing, as it spends paper; the others start off. The agent is told which tools ask, so it can tell you to look at prev. The switches are for outside agents; prev's own assistant acts on what you ask it without asking again, except before it prints."
+  "text": "Settings has a switch for each kind of thing an agent can do: read a file, change the view or a window, mark up, edit, sign, apply redactions, export and print. With a switch on, prev shows what the agent asks to do in the window it acts on, with Allow and Don't Allow, and the agent waits for your answer. Signing and applying redactions start on, since Undo can't take them back, and so does printing, since it uses paper; the others start off. The agent is told which tools ask, so it can tell you to look at prev. The switches are for outside agents; prev's own assistant acts on what you ask it without asking again, except before it prints."
  },
  "b91c43fae1d8": {
   "page": "guide.html",
@@ -1855,9 +1855,9 @@
   "page": "specs.html",
   "text": "What it can do"
  },
- "f3b2c4f15180": {
+ "df4033db642e": {
   "page": "specs.html",
-  "text": "The same 46 tools agents use, below, without asking again, as you asked for them, except before printing; each change it makes is one step of Undo"
+  "text": "The same 46 tools agents use, listed below. It uses them without asking again, except before printing, and each change it makes is one step of Undo"
  },
  "94cbffb24efc": {
   "page": "specs.html",
@@ -1919,9 +1919,9 @@
   "page": "specs.html",
   "text": "Asking first"
  },
- "d252b7fdbe17": {
+ "3bf8f81b2d82": {
   "page": "specs.html",
-  "text": "A switch for each kind above; signing and applying redactions ask at first, as Undo cannot take them back, and printing, as it spends paper, for the assistant too"
+  "text": "A switch for each kind above. By default, signing and applying redactions ask first, since Undo can't reverse them, and so does printing, since it uses paper; printing asks for the assistant too"
  },
  "d018b082e8a3": {
   "page": "specs.html",

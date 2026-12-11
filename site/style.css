@@ -252,6 +252,7 @@ td a { white-space: nowrap; }
 .guide pre { background: var(--surface-container-high); border-radius: 12px; padding: 14px 16px; overflow-x: auto; }
 .guide pre code { background: none; padding: 0; overflow-wrap: normal; }
 .guide li { margin-bottom: 6px; }
+.guide li > p { margin: 0 0 6px; }
 .guide .gallery { margin: 16px 0; gap: 16px; }
 .guide figure.states { max-width: 520px; margin-left: auto; margin-right: auto; }
 .guide figure.portrait { max-width: 460px; margin-left: auto; margin-right: auto; }

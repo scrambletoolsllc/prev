@@ -173,14 +173,16 @@ kept. This cannot be undone.</p>
 <p>Export (Export… in the export button's menu, a page with an arrow near
 the right of the toolbar, or Ctrl+Shift+S) writes a new file:</p>
 <ul>
-<li><strong>PDF</strong>, optionally:</li>
-<li><strong>Reduce file size</strong>: images are downsampled to 150 dpi and saved as
+<li><p><strong>PDF</strong>, optionally:</p>
+  <ul>
+  <li><strong>Reduce file size</strong>: images are downsampled to 150 dpi and saved as
     JPEG.</li>
-<li><strong>Flatten annotations and form fields</strong>: markup and filled-in fields
+  <li><strong>Flatten annotations and form fields</strong>: markup and filled-in fields
     are drawn into the pages and can no longer be edited. Redaction
     marks not yet applied are left out.</li>
-<li><strong>Encrypt with a password</strong> (AES-256): the password is needed to open
+  <li><strong>Encrypt with a password</strong> (AES-256): the password is needed to open
     the file.</li>
+  </ul></li>
 <li><strong>PNG, JPEG, TIFF, WebP or OpenEXR</strong> at 72 to 600 dpi, with a quality
   choice for JPEG. TIFF puts every page in one file; the others save a
   file per page, numbered after the name you choose.</li>
@@ -205,9 +207,10 @@ prev draws them.</p>
 </ul>
 <p>On Linux, printing needs CUPS and a print dialog portal, such as
 xdg-desktop-portal-gtk; the packages suggest both without installing
-them. prev checks nothing until you print. When a print does not go
-through, it says what is missing: the print dialog, CUPS, or a printer
-set up, naming one found on the network that is not yet. A printer the
+them. prev checks nothing until you print. When a print doesn't go
+through, prev says what's missing: the print dialog, CUPS, or a printer
+that's set up, and names any printer it found on the network that isn't
+set up yet. A printer the
 dialog only found on the network can stop at "Getting printer
 information" until it is added in the desktop's printer settings or at
 <code>localhost:631</code>.</p>
@@ -533,8 +536,8 @@ again, and <strong>Allow outside control</strong> turns all of it off.</p>
 file, change the view or a window, mark up, edit, sign, apply redactions,
 export and print. With a switch on, prev shows what the agent asks to do
 in the window it acts on, with Allow and Don't Allow, and the agent waits
-for your answer. Signing and applying redactions ask at first, as Undo
-cannot take them back, and so does printing, as it spends paper; the
+for your answer. Signing and applying redactions start on, since Undo
+can't take them back, and so does printing, since it uses paper; the
 others start off. The agent is told which tools ask, so it can tell you
 to look at prev. The switches are for outside agents; prev's own
 assistant acts on what you ask it without asking again, except before it
