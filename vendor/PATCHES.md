@@ -76,6 +76,8 @@ keeps to itself:
 - drags over a window on macOS, of which winit takes only file names;
 - a size a window takes at once on Wayland, which winit returns but does
   not report as `Resized`;
+- a size the compositor gives a window on Wayland, which winit draws only
+  after the callback for the window's last frame;
 - and on macOS it gets in the way of a menu bar (see the last two
   changes).
 
@@ -97,6 +99,14 @@ keeps to itself:
   it, so a window prev resized, through `set_window` or to fit the
   monitor, showed its old frame stretched to the new size (seen under
   labwc on Raspberry Pi OS).
+- `src/platform_impl/linux/wayland/event_loop/mod.rs`: a window the
+  compositor has just resized redraws at once, without waiting for the
+  callback of its last frame. Hyprland moves an edge being dragged at
+  once and shows the window's last frame against it until a frame at the
+  new size comes, so the toolbar's far end jumped back and forth; the
+  wait held that frame back by up to a refresh. The driver would hold it
+  back in FIFO mode too, so scramble-ui's iced_wgpu presents in mailbox
+  mode on Wayland.
 - `src/platform_impl/macos/app_state.rs`: the application delegate
   implements `application:openURLs:` and hands the file paths to
   `src/platform/open_files.rs` (new), which keeps them until prev sets a
