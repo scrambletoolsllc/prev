@@ -1698,7 +1698,7 @@ impl Prev {
         let body = match &window.content {
             Content::Start => {
                 beside = self.panel_view(id);
-                with_close(id, start_view(id))
+                start_view(id)
             }
             Content::Document(Document { pdf: Some(pdf), .. }) => pdf
                 .view_with(side().map(|panel| panel.map(pdf_window::Message::Side)))
@@ -2244,7 +2244,7 @@ fn start_view(id: window::Id) -> Element<'static, Message> {
             .spacing(8)
             .into()
         });
-    container(
+    let content = container(
         column![
             icon::filled(Icon::Draft, 64).style(style::primary_text),
             ui::styled("prev", Type::DisplaySmall),
@@ -2259,8 +2259,15 @@ fn start_view(id: window::Id) -> Element<'static, Message> {
         .align_x(Center),
     )
     .center(Fill)
-    .style(style::surface)
-    .into()
+    .style(style::surface);
+    let settings = component::tool(
+        Icon::Settings,
+        action_name(Action::Settings),
+        Some(Message::Perform(id, Action::Settings)),
+    );
+    let corner =
+        std::iter::once(settings).chain(prev::ui::close_window(Message::CloseRequested(id)));
+    stack![content, container(row(corner)).align_right(Fill).padding(8)].into()
 }
 
 fn document_view(document: &Document) -> Element<'_, Message> {
