@@ -92,6 +92,11 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
+    <release version="2.4.3" date="2026-12-11">
+      <description>
+        <p>prev runs on the Raspberry Pi 5 with Raspberry Pi OS. The window with no document open has a Settings button. A window more than 2048 pixels across no longer stops prev on a GPU with smaller textures, prev draws on the CPU when the GPU can't set up a window, and resizing on Wayland, PDF windows included, shows each new size sooner.</p>
+      </description>
+    </release>
     <release version="2.4.2" date="2026-11-06">
       <description>
         <p>The panels on the right, the inspectors, the image adjustments and the assistant, resize by their left edge as the sidebar does by its right, each between a narrowest and a widest width. Zooming a PDF with the scroll wheel keeps the page sharp while the new zoom renders.</p>

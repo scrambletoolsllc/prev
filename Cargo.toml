@@ -4,7 +4,7 @@ members = ["crates/*"]
 exclude = ["vendor"]
 
 [workspace.package]
-version = "2.4.2"
+version = "2.4.3"
 edition = "2024"
 rust-version = "1.95"
 license = "AGPL-3.0-or-later"
@@ -36,8 +36,7 @@ smithay-clipboard = { path = "vendor/smithay-clipboard" }
 # its vendor/PATCHES.md.
 iced_graphics = { git = "https://github.com/scrambletools/scramble-ui", rev = "9cebb10a7a0e50ffd06c7984a211164f164f491a" }
 iced_widget = { git = "https://github.com/scrambletools/scramble-ui", rev = "9cebb10a7a0e50ffd06c7984a211164f164f491a" }
-# Draws on the CPU when the GPU's window surface cannot be set up; the copy
-# lives with scramble-ui, see its vendor/PATCHES.md.
+# CPU fallback, the GPU's own texture limit and Wayland mailbox; see scramble-ui's vendor/PATCHES.md.
 iced_wgpu = { git = "https://github.com/scrambletools/scramble-ui", rev = "9cebb10a7a0e50ffd06c7984a211164f164f491a" }
 # The keyboard layout in use, for the side empty text fields start on; see
 # vendor/PATCHES.md.

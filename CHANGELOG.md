@@ -3,6 +3,41 @@
 All notable changes to prev. Versions follow
 [Semantic Versioning](https://semver.org).
 
+## [2.4.3] - 2026-12-11
+
+### Added
+
+- prev runs on the Raspberry Pi 5 with Raspberry Pi OS, from the ARM64
+  .deb, AppImage or tarball, and draws with the Pi's GPU. Each release
+  checks that its ARM64 builds load on a kernel with 16 KB pages, which
+  the Pi 5 has.
+- The window with no document open has a Settings button in its top
+  right corner.
+
+### Fixed
+
+- A window more than 2048 pixels across no longer stops prev on a GPU
+  whose largest texture is under the usual 8192 pixels, such as the
+  Raspberry Pi 5's: prev asks for the texture size the GPU has, where
+  it fell back to 2048.
+- When the GPU can't set up a window's surface, prev draws on the CPU
+  instead of quitting at startup, as it did on Windows on ARM without a
+  usable GPU.
+- On Wayland, a window being resized shows each new size sooner: prev
+  draws as soon as the compositor resizes it, and presents the frame
+  without waiting for the next refresh.
+- A window prev resizes itself, with the set_window tool or to fit the
+  monitor, shows at its new size on Wayland; under labwc on Raspberry
+  Pi OS it showed its old frame stretched.
+- Resizing a PDF window takes less work: the pages keep their tiles
+  while the size changes and render at the new size once it rests.
+
+### Security
+
+- serde_json 1.0.157 and url 2.5.9, past RUSTSEC-2026-0649, -0650,
+  -0659 and -0592, and rmcp 3.11, past RUSTSEC-2026-0457, -0461 and
+  -0462, though prev uses no part of rmcp those reach.
+
 ## [2.4.2] - 2026-11-06
 
 ### Added
