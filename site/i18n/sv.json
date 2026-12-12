@@ -366,7 +366,7 @@
  "a239107ef28f": "Versioner",
  "2aee1b9d4885": "Processorer",
  "0a999012ffb8": "Paket",
- "8e313416f3d4": "Wayland (främst Hyprland), X11; glibc 2.35 eller nyare för .deb, .rpm och AppImage",
+ "7d629994918d": "Wayland (främst Hyprland), X11; glibc 2.35 eller nyare för .deb, .rpm och AppImage; Raspberry Pi OS på Raspberry Pi 5",
  "ae5ba4af13a1": "x86_64, ARM64, RISC-V",
  "807e8765dc1f": ".deb, .rpm, AppImage, Flatpak, tarboll, PKGBUILD för Arch; mise. Ingen AppImage eller Flatpak på RISC-V",
  "0346c8a43cf8": "x64, ARM64",

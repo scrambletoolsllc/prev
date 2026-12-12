@@ -364,7 +364,7 @@
  "a239107ef28f": "Версии",
  "2aee1b9d4885": "Процессоры",
  "0a999012ffb8": "Пакеты",
- "8e313416f3d4": "Wayland (в первую очередь Hyprland), X11; glibc 2.35 или новее для .deb, .rpm и AppImage",
+ "7d629994918d": "Wayland (в первую очередь Hyprland), X11; glibc 2.35 или новее для .deb, .rpm и AppImage; Raspberry Pi OS на Raspberry Pi 5",
  "ae5ba4af13a1": "x86_64, ARM64, RISC-V",
  "807e8765dc1f": ".deb, .rpm, AppImage, Flatpak, tarball, PKGBUILD для Arch; mise. Для RISC-V нет AppImage и Flatpak",
  "0346c8a43cf8": "x64, ARM64",

@@ -201,7 +201,8 @@ The [development plan](docs/PLAN.md#not-built-yet) lists more.
 
 prev runs on Linux under Wayland (X11 works too) and on Windows 10 and 11,
 on 64-bit x86 and ARM, on Linux also RISC-V, and on macOS 11 or later on
-Apple Silicon and Intel. It draws with the GPU through Vulkan, DirectX 12 on
+Apple Silicon and Intel. On ARM, that includes the Raspberry Pi 5 with
+Raspberry Pi OS. It draws with the GPU through Vulkan, DirectX 12 on
 Windows or Metal on macOS, and falls back to drawing on the CPU when
 none is available.
 Each [release](https://github.com/scrambletools/prev/releases) has these

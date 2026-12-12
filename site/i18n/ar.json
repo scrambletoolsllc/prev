@@ -364,7 +364,7 @@
  "a239107ef28f": "الإصدارات",
  "2aee1b9d4885": "المعالجات",
  "0a999012ffb8": "الحزم",
- "8e313416f3d4": "Wayland (وHyprland أولًا)، وX11؛ وglibc 2.35 أو أحدث لـ .deb و.rpm وAppImage",
+ "7d629994918d": "Wayland (وHyprland أولًا)، وX11؛ وglibc 2.35 أو أحدث لـ .deb و.rpm وAppImage؛ وRaspberry Pi OS على Raspberry Pi 5",
  "ae5ba4af13a1": "x86_64، ARM64، RISC-V",
  "807e8765dc1f": ".deb، .rpm، AppImage، Flatpak، أرشيف tar، وPKGBUILD لـ Arch؛ وmise. لا يوجد AppImage أو Flatpak على RISC-V",
  "0346c8a43cf8": "x64، ARM64",

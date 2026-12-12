@@ -1555,9 +1555,9 @@
   "page": "specs.html",
   "text": "Packages"
  },
- "8e313416f3d4": {
+ "7d629994918d": {
   "page": "specs.html",
-  "text": "Wayland (Hyprland first), X11; glibc 2.35 or newer for the .deb, .rpm and AppImage"
+  "text": "Wayland (Hyprland first), X11; glibc 2.35 or newer for the .deb, .rpm and AppImage; Raspberry Pi OS on the Raspberry Pi 5"
  },
  "ae5ba4af13a1": {
   "page": "specs.html",

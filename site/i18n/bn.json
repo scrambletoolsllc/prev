@@ -364,7 +364,7 @@
  "a239107ef28f": "সংস্করণ",
  "2aee1b9d4885": "প্রসেসর",
  "0a999012ffb8": "প্যাকেজ",
- "8e313416f3d4": "Wayland (প্রথমে Hyprland), X11; .deb, .rpm ও AppImage-এর জন্য glibc 2.35 বা নতুন",
+ "7d629994918d": "Wayland (প্রথমে Hyprland), X11; .deb, .rpm ও AppImage-এর জন্য glibc 2.35 বা নতুন; Raspberry Pi 5-এ Raspberry Pi OS",
  "ae5ba4af13a1": "x86_64, ARM64, RISC-V",
  "807e8765dc1f": ".deb, .rpm, AppImage, Flatpak, tarball, Arch-এর জন্য PKGBUILD; mise। RISC-V-তে AppImage বা Flatpak নেই",
  "0346c8a43cf8": "x64, ARM64",
