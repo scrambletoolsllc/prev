@@ -46,7 +46,7 @@ bitflags 1.3.2, bitstream-io 4.10.0, core_detect 1.0.0, downcast-rs 1.2.1, etage
 
 ### Apache-2.0
 
-ab_glyph 0.2.32, ab_glyph_rasterizer 0.1.10, clang-sys 1.9.1, clipboard_macos 0.1.1, clipboard_wayland 0.2.2, codespan-reporting 0.12.0, gethostname 1.1.0, gl_generator 0.14.0, glutin_wgl_sys 0.6.1, khronos_api 3.1.0, mundy 0.2.3, owned_ttf_parser 0.25.1, rmcp 3.11.0, spirv 0.3.0+sdk-1.3.268.0, sync_wrapper 1.0.2, unicode-general-category 1.1.0, unicode-linebreak 0.1.5, winit 0.30.13
+ab_glyph 0.2.32, ab_glyph_rasterizer 0.1.10, clang-sys 1.9.1, clipboard_macos 0.1.1, clipboard_wayland 0.2.2, codespan-reporting 0.12.0, gethostname 1.1.0, gl_generator 0.14.0, glutin_wgl_sys 0.6.1, khronos_api 3.1.0, mundy 0.2.3, owned_ttf_parser 0.25.3, rmcp 3.11.0, spirv 0.3.0+sdk-1.3.268.0, sync_wrapper 1.0.2, unicode-general-category 1.1.0, unicode-linebreak 0.1.5, winit 0.30.13
 
 ### Unicode-3.0
 
@@ -154,7 +154,7 @@ adler2 2.0.1
 
 ### AGPL-3.0-or-later
 
-prev-assist 2.4.2
+prev-assist 2.4.3
 
 ### Apache-2.0 / MIT
 
