@@ -28,10 +28,19 @@ sudo sed -i -E "s/^deb (http|https|mirror)/deb [arch=$host] \1/" \
 sudo tee /etc/apt/sources.list.d/ports-$debarch.list >/dev/null <<SOURCES
 deb [arch=$debarch] http://ports.ubuntu.com/ubuntu-ports $codename main universe
 deb [arch=$debarch] http://ports.ubuntu.com/ubuntu-ports $codename-updates main universe
+deb [arch=$debarch] http://ports.ubuntu.com/ubuntu-ports $codename-security main universe
 SOURCES
 sudo dpkg --add-architecture "$debarch"
 sudo apt-get update
-sudo apt-get install -y --no-install-recommends \
+# Runtime libraries both architectures install need one version, and ports can lag behind the main archive.
+base=$(apt-cache depends "libgcc-s1:$debarch" | sed -n 's/.*Depends: \(gcc-[0-9]*-base\).*/\1/p')
+pins=
+for package in $base libgcc-s1 libstdc++6; do
+  version=$(apt-cache policy "$package:$debarch" | sed -n 's/^  Candidate: //p')
+  [ -n "$version" ] && [ "$version" != "(none)" ] &&
+    pins="$pins $package=$version $package:$debarch=$version"
+done
+sudo apt-get install -y --allow-downgrades --no-install-recommends $pins \
   clang libclang-dev pkg-config desktop-file-utils file qemu-user-static \
   gcc-$triple g++-$triple \
   libfontconfig1-dev:$debarch libfreetype-dev:$debarch \
